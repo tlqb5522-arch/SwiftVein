@@ -1,0 +1,19 @@
+{
+	"schemaVersion": 1,
+	"id": "swiftvein",
+	"version": "${version}",
+	"name": "Swift Vein",
+	"description": "Sneak while mining an ore to break the whole vein at once, in the same tick, with drops gathered at your feet. Ngồi xổm khi đào quặng để phá cả mạch cùng lúc.",
+	"authors": ["AloneFriend"],
+	"license": "MIT",
+	"environment": "*",
+	"entrypoints": {
+		"main": ["com.tranquoc.swiftvein.SwiftVein"]
+	},
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.3",
+		"java": ">=25",
+		"fabric-api": ">=0.167.0"
+	}
+}
