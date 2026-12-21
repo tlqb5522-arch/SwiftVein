@@ -6,6 +6,7 @@
 	"description": "Sneak while mining an ore to break the whole vein at once, in the same tick, with drops gathered at your feet. Ngồi xổm khi đào quặng để phá cả mạch cùng lúc.",
 	"authors": ["AloneFriend"],
 	"license": "MIT",
+	"icon": "assets/swiftvein/icon.png",
 	"environment": "*",
 	"entrypoints": {
 		"main": ["com.tranquoc.swiftvein.SwiftVein"]
