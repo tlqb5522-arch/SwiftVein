@@ -22,7 +22,7 @@ import net.minecraft.world.phys.Vec3;
 //      hoặc cùng nhóm quặng (Quặng sắt và Quặng sắt đá sâu là một mạch);
 //   2. phá từng khối bằng chính cách game phá khối cho người chơi (ServerPlayerGameMode.destroyBlock):
 //      công cụ mòn từng khối, Gia tài / Mềm mại, đói, thống kê, vùng bảo vệ, mod khác chặn được — y như đào tay;
-//   3. đồ rơi và kinh nghiệm vừa sinh ra trong mạch dồn về chân người chơi.
+//   3. đồ rơi và kinh nghiệm của cả mạch gộp thành vài chồng dưới chân người chơi (VeinBatch), không sinh từng món.
 // Tất cả xong trong cùng tick nên cả mạch biến mất một lượt, không có vết nứt / hoạt ảnh chạy trễ từng khối.
 public final class VeinMiner {
 	// Nhóm quặng theo thẻ chung của Fabric (c:ores/iron...), gồm cả quặng mod khác cùng loại.
@@ -48,26 +48,27 @@ public final class VeinMiner {
 			return;
 		}
 		busy = true;
-		AABB area = new AABB(origin);
 		try {
-			for (BlockPos pos : vein) {
-				ItemStack tool = player.getMainHandItem();
-				if (tool.isDamageableItem() && tool.getMaxDamage() - tool.getDamageValue() <= config.keepDurability) {
-					break; // không làm gãy công cụ
-				}
-				BlockState current = level.getBlockState(pos);
-				if (!sameVein(state, current) || !player.hasCorrectToolForDrops(current)) {
-					continue;
-				}
-				if (player.gameMode.destroyBlock(pos)) {
-					area = area.minmax(new AABB(pos));
-				}
-			}
+			// Đồ rơi, kinh nghiệm của cả mạch gộp sẵn rồi mới sinh ra dưới chân người chơi (VeinBatch).
+			VeinBatch.run(level, player.position(), () -> breakAll(level, player, state, vein, config));
 		} finally {
 			busy = false;
 		}
 		if (config.gatherDrops) {
-			gather(level, player, area.inflate(1.0));
+			gather(level, player, new AABB(origin).inflate(1.0)); // đồ của khối đầu tiên (game tự phá)
+		}
+	}
+
+	private static void breakAll(ServerLevel level, ServerPlayer player, BlockState state, List<BlockPos> vein, SwiftVeinConfig config) {
+		for (BlockPos pos : vein) {
+			ItemStack tool = player.getMainHandItem();
+			if (tool.isDamageableItem() && tool.getMaxDamage() - tool.getDamageValue() <= config.keepDurability) {
+				break; // không làm gãy công cụ
+			}
+			BlockState current = level.getBlockState(pos);
+			if (sameVein(state, current) && player.hasCorrectToolForDrops(current)) {
+				player.gameMode.destroyBlock(pos);
+			}
 		}
 	}
 
