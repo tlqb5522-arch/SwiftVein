@@ -15,7 +15,7 @@ public class SwiftVeinConfig {
 	private static SwiftVeinConfig instance = new SwiftVeinConfig();
 
 	// Số khối tối đa mỗi lần (tính cả khối đầu tiên).
-	public int maxBlocks = 64;
+	public int maxBlocks = 128;
 	// Phải ngồi xổm mới phá cả mạch.
 	public boolean requireSneak = true;
 	// Gom đồ rơi và kinh nghiệm về chân người chơi.
@@ -24,6 +24,10 @@ public class SwiftVeinConfig {
 	public int keepDurability = 1;
 	// Chế độ Sáng tạo cũng phá cả mạch.
 	public boolean inCreative = false;
+	// Số khối đầu trong mạch có hạt và tiếng vỡ; các khối sau vỡ lặng để không tụt khung hình.
+	public int breakEffects = 8;
+	// Phiên bản file cấu hình (mod tự ghi, đừng sửa).
+	public int configVersion = 0;
 
 	public static SwiftVeinConfig get() {
 		return instance;
@@ -36,11 +40,15 @@ public class SwiftVeinConfig {
 				SwiftVeinConfig read = GSON.fromJson(reader, SwiftVeinConfig.class);
 				if (read != null) {
 					instance = read;
+					if (read.configVersion < 2 && read.maxBlocks == 64) {
+						read.maxBlocks = 128; // mức mặc định cũ; mạch to của Deeplode cần nhiều hơn
+					}
 				}
 			} catch (IOException | RuntimeException e) {
 				SwiftVein.LOGGER.warn("Could not read {}, using defaults", file, e);
 			}
 		}
+		instance.configVersion = 2;
 		try (Writer writer = Files.newBufferedWriter(file)) {
 			GSON.toJson(instance, writer); // ghi lại để có đủ mục mới
 		} catch (IOException e) {
