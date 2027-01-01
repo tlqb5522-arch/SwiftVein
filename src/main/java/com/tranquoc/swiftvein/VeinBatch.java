@@ -87,7 +87,7 @@ public final class VeinBatch {
 		}
 	}
 
-	// Mixin gọi: hạt + tiếng vỡ khối (mã 2001). Trả về true nếu đã đủ, khỏi gửi.
+	// Mixin gọi: hạt + tiếng vỡ khối (mã 2001, hoặc 2014 nếu chỉ có hạt). Trả về true nếu đã đủ, khỏi gửi.
 	public static boolean muteBreakEffect(ServerLevel level) {
 		VeinBatch batch = active;
 		return batch != null && batch.level == level && batch.effects++ >= SwiftVeinConfig.get().breakEffects;
