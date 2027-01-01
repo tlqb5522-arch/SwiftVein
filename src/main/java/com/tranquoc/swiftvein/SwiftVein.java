@@ -1,6 +1,7 @@
 package com.tranquoc.swiftvein;
 
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -16,6 +17,7 @@ public class SwiftVein implements ModInitializer {
 	@Override
 	public void onInitialize() {
 		SwiftVeinConfig.load();
+		ServerLifecycleEvents.SERVER_STARTING.register(server -> SwiftVeinConfig.load()); // vào lại thế giới là đọc lại cấu hình
 		// Khối đầu tiên người chơi tự đào xong (game đã xử lý: đồ rơi, mòn công cụ...) thì phá phần còn lại của mạch.
 		PlayerBlockBreakEvents.AFTER.register((level, player, pos, state, blockEntity) -> {
 			if (level instanceof ServerLevel serverLevel && player instanceof ServerPlayer serverPlayer) {
